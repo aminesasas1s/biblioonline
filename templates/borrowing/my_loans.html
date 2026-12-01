@@ -1,23 +1,42 @@
 {% extends "base.html" %}
-{% block title %}My loans{% endblock %}
+{% block title %}My loans | Bibliotheque{% endblock %}
 {% block content %}
-<h1>My loans</h1>
-<table>
-    <thead><tr><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for record in records %}
-        <tr>
-            <td><a href="{% url 'book_detail' record.book.pk %}">{{ record.book.title }}</a></td>
-            <td>{{ record.borrowed_at|date:"Y-m-d" }}</td>
-            <td>{{ record.due_date }}</td>
-            <td>{% if record.is_overdue %}Overdue{% else %}{{ record.get_status_display }}{% endif %}</td>
-            <td>
-                {% if record.status == "borrowed" %}
-                    <form method="post" action="{% url 'return_book' record.pk %}">{% csrf_token %}<button type="submit">Return</button></form>
-                {% endif %}
-            </td>
-        </tr>
-    {% empty %}<tr><td colspan="5">No borrowing history.</td></tr>{% endfor %}
-    </tbody>
-</table>
+<section class="container account-section">
+    <div class="section-heading">
+        <div><p class="eyebrow">Your reading shelf</p><h1>My loans</h1><p class="muted">Keep track of books you have borrowed.</p></div>
+    </div>
+    {% if records %}
+        <div class="loan-list">
+            {% for record in records %}
+                <article class="loan-card">
+                    <div class="loan-mark" aria-hidden="true">{{ record.book.title|first|upper }}</div>
+                    <div class="loan-info">
+                        <p class="book-category">{{ record.book.category.name|default:"Library book" }}</p>
+                        <h2><a href="{% url 'book_detail' record.book.pk %}">{{ record.book.title }}</a></h2>
+                        <p class="book-author">by {{ record.book.author }}</p>
+                        <p class="loan-dates">Borrowed {{ record.borrowed_at|date:"M j, Y" }} · Due {{ record.due_date|date:"M j, Y" }}</p>
+                    </div>
+                    <div class="loan-actions">
+                        {% if record.status == "borrowed" %}
+                            <span class="availability {% if record.is_overdue %}is-unavailable{% else %}is-available{% endif %}">{% if record.is_overdue %}Overdue{% else %}Borrowed{% endif %}</span>
+                            <form method="post" action="{% url 'return_book' record.pk %}">
+                                {% csrf_token %}
+                                <button class="button button-outline" type="submit">Return book</button>
+                            </form>
+                        {% else %}
+                            <span class="availability">Returned</span>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">✦</span>
+            <h2>Your reading shelf is empty</h2>
+            <p>Find a book in the catalog and borrow it to see it here.</p>
+            <a class="button" href="{% url 'book_list' %}">Browse catalog</a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

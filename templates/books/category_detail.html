@@ -1,11 +1,33 @@
 {% extends "base.html" %}
-{% block title %}{{ category.name }}{% endblock %}
+{% block title %}{{ category.name }} | Bibliotheque{% endblock %}
 {% block content %}
-<h1>{{ category.name }}</h1>
-{% if category.description %}<p>{{ category.description }}</p>{% endif %}
-<section class="grid">
-    {% for book in books %}
-        <article class="card"><h2><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h2><p>{{ book.author }}</p></article>
-    {% empty %}<p>No books in this category.</p>{% endfor %}
+<section class="container catalog-section">
+    <a class="back-link" href="{% url 'book_list' %}">← Back to catalog</a>
+    <div class="section-heading category-heading">
+        <div>
+            <p class="eyebrow">Browse by category</p>
+            <h1>{{ category.name }}</h1>
+            {% if category.description %}<p class="muted">{{ category.description }}</p>{% endif %}
+        </div>
+        <p class="muted">{{ books|length }} title{{ books|length|pluralize }}</p>
+    </div>
+    <div class="book-grid">
+        {% for book in books %}
+            <article class="book-card">
+                <a class="book-cover" href="{% url 'book_detail' book.pk %}">
+                    <span class="cover-label">{{ category.name }}</span>
+                    <span class="cover-initial" aria-hidden="true">{{ book.title|first|upper }}</span>
+                    <span class="cover-title">{{ book.title }}</span>
+                    <span class="cover-author">{{ book.author }}</span>
+                </a>
+                <div class="book-card-info">
+                    <div><h3><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h3><p class="book-author">by {{ book.author }}</p></div>
+                    <span class="availability {% if book.available %}is-available{% else %}is-unavailable{% endif %}">{% if book.available %}Available{% else %}On loan{% endif %}</span>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state"><h3>No books in this category yet</h3><p>Browse the full catalog to discover more.</p></div>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

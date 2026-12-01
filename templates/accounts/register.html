@@ -1,8 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Register{% endblock %}
+{% block title %}Create account | Bibliotheque{% endblock %}
 {% block content %}
-<h1>Create account</h1>
-<form method="post">
-    {% csrf_token %}{{ form.as_p }}<button type="submit">Register</button>
-</form>
+<section class="container auth-section">
+    <div class="auth-card">
+        <p class="eyebrow">Join the library</p>
+        <h1>Create your account</h1>
+        <p class="muted">Sign up to borrow books and keep track of your reads.</p>
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {{ form.as_p }}
+            <button class="button form-submit" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+</section>
 {% endblock %}
