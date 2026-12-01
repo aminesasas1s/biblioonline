@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My loans{% endblock %}
+{% block content %}
+<h1>My loans</h1>
+<table>
+    <thead><tr><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for record in records %}
+        <tr>
+            <td><a href="{% url 'book_detail' record.book.pk %}">{{ record.book.title }}</a></td>
+            <td>{{ record.borrowed_at|date:"Y-m-d" }}</td>
+            <td>{{ record.due_date }}</td>
+            <td>{% if record.is_overdue %}Overdue{% else %}{{ record.get_status_display }}{% endif %}</td>
+            <td>
+                {% if record.status == "borrowed" %}
+                    <form method="post" action="{% url 'return_book' record.pk %}">{% csrf_token %}<button type="submit">Return</button></form>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}<tr><td colspan="5">No borrowing history.</td></tr>{% endfor %}
+    </tbody>
+</table>
+{% endblock %}

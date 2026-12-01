@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<article class="card">
+    <h1>{{ book.title }}</h1>
+    <p><strong>Author:</strong> {{ book.author }}</p>
+    <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+    {% if book.category %}<p><strong>Category:</strong> <a href="{% url 'category_detail' book.category.pk %}">{{ book.category.name }}</a></p>{% endif %}
+    {% if book.publication_date %}<p><strong>Published:</strong> {{ book.publication_date }}</p>{% endif %}
+    {% if book.description %}<p>{{ book.description }}</p>{% endif %}
+    <p><strong>Status:</strong> {% if book.available %}Available{% else %}Currently borrowed{% endif %}</p>
+    {% if user.is_authenticated and book.available %}
+        <form method="post" action="{% url 'borrow_book' book.pk %}">
+            {% csrf_token %}<button type="submit">Borrow for 14 days</button>
+        </form>
+    {% elif not user.is_authenticated %}
+        <p><a class="button" href="{% url 'login' %}?next={{ request.path }}">Log in to borrow</a></p>
+    {% endif %}
+</article>
+{% endblock %}
